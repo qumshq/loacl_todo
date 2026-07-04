@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>待办日历 v6</title>
+    <link rel="stylesheet" href="src/styles/app.css">
+
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1>📅 待办日历 v6</h1>
+        <div class="header-actions">
+            <button class="btn btn-secondary theme-btn" onclick="app.openThemeSelector()">🎨 主题</button>
+            <button class="btn btn-secondary" onclick="app.openCategoryManager()">🏷️ 分类管理</button>
+            <button class="btn btn-secondary" onclick="app.exportData()">💾 保存数据</button>
+            <button class="btn btn-secondary" onclick="app.importData()">📤 导入数据</button>
+            <button class="btn btn-primary" onclick="app.openTaskModal()">➕ 新建任务</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-resizer" id="sidebarResizer"></div>
+            <div class="sidebar-content">
+                <!-- Search & Tag Row -->
+                <div class="sidebar-section">
+                    <div class="sidebar-title">搜索与标签</div>
+                    <div class="search-row">
+                        <div class="search-box">
+                            <input type="text" id="searchInput" placeholder="搜索..." oninput="app.handleSearch()">
+                        </div>
+                        <div class="tag-input-container" id="tagFilterContainer">
+                            <input type="text" id="tagFilterInput" placeholder="标签..." onkeydown="app.handleTagFilterInput(event)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Dropdowns Row -->
+                <div class="sidebar-section">
+                    <div class="sidebar-title">筛选条件</div>
+                    <div class="filter-row">
+                        <select class="filter-select" id="statusFilter" onchange="app.handleStatusSelect(this)">
+                            <option value="all">状态</option>
+                            <option value="todo">待办</option>
+                            <option value="processing">进行中</option>
+                            <option value="done">已完成</option>
+                        </select>
+                        <select class="filter-select" id="priorityFilter" onchange="app.handlePrioritySelect(this)">
+                            <option value="all">优先级</option>
+                            <option value="high">高</option>
+                            <option value="medium">中</option>
+                            <option value="low">低</option>
+                        </select>
+                        <select class="filter-select" id="categoryFilter" onchange="app.handleCategorySelect(this)">
+                            <option value="all">分类</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Time Range -->
+                <div class="sidebar-section">
+                    <div class="sidebar-title">时间范围</div>
+                    <div class="time-range-group">
+                        <button class="time-range-btn active" data-value="all" onclick="app.setTimeRange('all')">全部</button>
+                        <button class="time-range-btn" data-value="today" onclick="app.setTimeRange('today')">今日</button>
+                        <button class="time-range-btn" data-value="week" onclick="app.setTimeRange('week')">本周</button>
+                        <button class="time-range-btn" data-value="month" onclick="app.setTimeRange('month')">本月</button>
+                    </div>
+                </div>
+
+                <!-- Task List -->
+                <div class="sidebar-section">
+                    <div class="sidebar-title">近期任务</div>
+                    <div class="task-list" id="sidebarTaskList"></div>
+                </div>
+
+                <!-- Stats -->
+                <div class="sidebar-section">
+                    <div class="sidebar-title">统计</div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="statTotal">0</div>
+                            <div class="stat-label">总任务</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statPending">0</div>
+                            <div class="stat-label">待办</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statDone">0</div>
+                            <div class="stat-label">已完成</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- View Switcher -->
+            <div class="view-switcher">
+                <div class="view-tabs">
+                    <button class="view-tab active" data-view="calendar" onclick="app.switchMainView('calendar')">📅 日历</button>
+                    <button class="view-tab" data-view="list" onclick="app.switchMainView('list')">📋 列表</button>
+                    <button class="view-tab" data-view="shopping" onclick="app.switchMainView('shopping')">🛒 购物</button>
+                    <button class="view-tab" data-view="plans" onclick="app.switchMainView('plans')">🗓️ 计划</button>
+                    <button class="view-tab" data-view="stats" onclick="app.switchMainView('stats')">📊 统计</button>
+                </div>
+                <div class="calendar-toolbar" id="calendarToolbar">
+                    <div class="calendar-view-tabs">
+                        <button class="calendar-view-tab active" data-view="month" onclick="app.switchCalendarView('month')">月</button>
+                        <button class="calendar-view-tab" data-view="week" onclick="app.switchCalendarView('week')">周</button>
+                        <button class="calendar-view-tab" data-view="day" onclick="app.switchCalendarView('day')">日</button>
+                    </div>
+                    <div class="calendar-controls" id="calendarControls">
+                        <div class="calendar-nav">
+                            <button class="nav-btn" id="navPrevBtn" onclick="app.navigatePrev()">◀</button>
+                            <button class="nav-btn" id="navTodayBtn" onclick="app.navigateToday()">今天</button>
+                            <button class="nav-btn" id="navNextBtn" onclick="app.navigateNext()">▶</button>
+                        </div>
+                        <div class="current-date" id="currentDateDisplay"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Calendar View -->
+                <div class="calendar-view active" id="calendarView">
+                    <!-- Month View -->
+                    <div class="calendar-view active" id="monthView"></div>
+                    <!-- Week View -->
+                    <div class="calendar-view" id="weekView"></div>
+                    <!-- Day View -->
+                    <div class="calendar-view" id="dayView"></div>
+                </div>
+
+                <!-- List View -->
+                <div class="list-view" id="listView">
+                    <div class="list-grouping-tabs">
+                        <button class="list-grouping-tab active" data-group="status" onclick="app.switchListGrouping('status')">按状态</button>
+                        <button class="list-grouping-tab" data-group="priority" onclick="app.switchListGrouping('priority')">按优先级</button>
+                        <button class="list-grouping-tab" data-group="category" onclick="app.switchListGrouping('category')">按分类</button>
+                    </div>
+                    <div class="kanban-board by-status" id="kanbanBoard"></div>
+                </div>
+
+                <!-- Shopping List View -->
+                <div class="shopping-view" id="shoppingView">
+                    <div class="shopping-header">
+                        <h2>🛒 购物清单</h2>
+                        <div class="shopping-header-buttons">
+                            <button class="btn btn-secondary" onclick="app.toggleShoppingCategoriesManager()">⚙️ 分类管理</button>
+                            <button class="btn btn-success" onclick="app.showAddShoppingItem()">+ 添加商品</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 预算统计 -->
+                    <div class="shopping-budget" id="shoppingBudget">
+                        <div class="shopping-budget-left">
+                            <label>预算设置:</label>
+                            <input type="number" id="budgetInput" class="budget-input" placeholder="0" onchange="app.updateBudget(this.value)">
+                        </div>
+                        <div class="shopping-budget-right">
+                            <span class="budget-stat" id="budgetSpent">已花: ¥0</span>
+                            <span class="budget-stat" id="budgetRemaining">剩余: ¥0</span>
+                            <span class="budget-stat" id="budgetStatus"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="shopping-stats">
+                        <div class="shopping-stat">
+                            <span class="shopping-stat-value" id="shoppingTotal">0</span>
+                            <span class="shopping-stat-label">待买</span>
+                        </div>
+                        <div class="shopping-stat">
+                            <span class="shopping-stat-value" id="shoppingWant">0</span>
+                            <span class="shopping-stat-label">种草</span>
+                        </div>
+                        <div class="shopping-stat">
+                            <span class="shopping-stat-value" id="shoppingNotWant">0</span>
+                            <span class="shopping-stat-label">拔草</span>
+                        </div>
+                        <div class="shopping-stat">
+                            <span class="shopping-stat-value" id="shoppingDone">0</span>
+                            <span class="shopping-stat-label">已购</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 一级分类筛选 -->
+                    <div class="shopping-categories" id="shoppingCategories"></div>
+                    
+                    <!-- 二级分类筛选 -->
+                    <div class="shopping-subcategories" id="shoppingSubcategories"></div>
+                    
+                    <!-- 状态筛选 -->
+                    <div class="shopping-status-filters" id="shoppingStatusFilters">
+                        <button class="status-filter-btn active" data-status="all" onclick="app.filterShoppingStatus('all')">全部</button>
+                        <button class="status-filter-btn" data-status="todo" onclick="app.filterShoppingStatus('todo')">待买</button>
+                        <button class="status-filter-btn" data-status="want" onclick="app.filterShoppingStatus('want')">种草</button>
+                        <button class="status-filter-btn" data-status="notwant" onclick="app.filterShoppingStatus('notwant')">拔草</button>
+                        <button class="status-filter-btn" data-status="bought" onclick="app.filterShoppingStatus('bought')">已购</button>
+                    </div>
+                    
+                    <div class="shopping-items" id="shoppingItems"></div>
+                    
+                    <!-- 分类管理模态框 -->
+                    <div class="shopping-cat-modal" id="shoppingCatModal" style="display:none;">
+                        <div class="shopping-cat-modal-content">
+                            <div class="shopping-cat-modal-header">
+                                <h3>分类管理</h3>
+                                <button class="modal-close" onclick="app.toggleShoppingCategoriesManager()">×</button>
+                            </div>
+                            <div class="shopping-cat-modal-body" id="shoppingCatModalBody"></div>
+                            <div class="shopping-cat-modal-footer">
+                                <button class="btn btn-secondary" onclick="app.toggleShoppingCategoriesManager()">关闭</button>
+                                <button class="btn btn-primary" onclick="app.addShoppingCategory()">+ 添加一级分类</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plans View -->
+                <div class="plans-view" id="plansView">
+                    <div class="page-header-row">
+                        <div>
+                            <h2>计划</h2>
+                            <div class="page-header-note">重复目标和量化目标都在这里统一管理，不自动生成日历待办。</div>
+                        </div>
+                        <div class="panel-actions" style="margin-top:0">
+                            <button class="btn btn-secondary" onclick="app.openPlanSectionModal()">新增板块</button>
+                            <button class="btn btn-primary" onclick="app.openPlanModal()">新增</button>
+                        </div>
+                    </div>
+
+                    <div class="plans-grid" id="planSectionsContainer"></div>
+                </div>
+
+                <!-- Stats View -->
+                <div class="stats-view-main" id="statsView">
+                    <div class="page-header-row">
+                        <h2>统计</h2>
+                        <div class="range-tabs">
+                            <button class="range-tab active" data-range="week" onclick="app.setStatsRange('week')">本周</button>
+                            <button class="range-tab" data-range="month" onclick="app.setStatsRange('month')">本月</button>
+                        </div>
+                    </div>
+
+                    <section class="tool-panel timer-panel">
+                        <h3>任务计时器</h3>
+                        <div class="timer-config">
+                            <select class="form-input" id="timerTargetSelect"></select>
+                            <select class="form-input" id="timerMode">
+                                <option value="countup">正向累计</option>
+                                <option value="countdown">倒计时</option>
+                            </select>
+                            <input type="number" min="1" class="form-input" id="timerMinutes" value="25" title="倒计时分钟">
+                        </div>
+                        <div class="timer-display" id="timerDisplay">00:00:00</div>
+                        <div class="panel-actions">
+                            <button class="btn btn-primary" onclick="app.startTimer()">开始</button>
+                            <button class="btn btn-secondary" onclick="app.pauseTimer()">暂停</button>
+                            <button class="btn btn-secondary" onclick="app.resetTimer()">重置</button>
+                            <button class="btn btn-success" onclick="app.finishTimer()">结束并保存</button>
+                        </div>
+                    </section>
+
+                    <div class="plans-grid">
+                        <section class="tool-panel">
+                            <h3>任务完成量</h3>
+                            <div id="completionSummary" class="report-grid"></div>
+                            <div id="completionTrend" class="chart-bars"></div>
+                        </section>
+                        <section class="tool-panel">
+                            <h3>任务耗时</h3>
+                            <div id="durationByTask" class="chart-bars"></div>
+                            <div id="durationByDay" class="chart-bars"></div>
+                        </section>
+                    </div>
+                    <section class="tool-panel diary-panel">
+                        <h3>日记列表</h3>
+                        <div id="diaryList" class="diary-list"></div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Plan Modal -->
+    <div class="modal-overlay" id="planModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="planModalTitle">新增计划</h3>
+                <button class="modal-close" onclick="app.closePlanModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="goalPlanForm">
+                    <input type="hidden" id="editingGoalPlanId">
+                    <input type="hidden" id="goalPlanSection" value="study">
+                    <div class="form-group">
+                        <label class="form-label">所属板块</label>
+                        <select class="form-input" id="goalPlanSectionSelect" onchange="app.switchPlanSection(this.value)"></select>
+                    </div>
+                    <div class="plan-type-tabs">
+                        <button class="plan-type-tab active" data-section="study" onclick="app.switchPlanSection('study')">学习</button>
+                        <button class="plan-type-tab" data-section="sport" onclick="app.switchPlanSection('sport')">运动</button>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">大目标名称</label>
+                        <input type="text" class="form-input" id="goalPlanTitle" placeholder="例如：机器学习">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">&#23436;&#25104;&#35268;&#21017;</label>
+                        <select class="form-input" id="goalPlanScheduleMode" onchange="app.switchGoalPlanScheduleMode(this.value)">
+                            <option value="count">&#27599;&#21608;&#25351;&#23450;&#23436;&#25104;&#27425;&#25968;</option>
+                            <option value="weekdays">&#25351;&#23450;&#27599;&#21608;&#21608;&#20960;&#23436;&#25104;</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="goalPlanWeeklyTargetGroup">
+                        <label class="form-label">&#27599;&#21608;&#27425;&#25968;</label>
+                        <input type="number" class="form-input" id="goalPlanWeeklyTarget" min="1" value="1">
+                    </div>
+                    <div class="form-group" id="goalPlanWeekdaysGroup" style="display:none;">
+                        <label class="form-label">&#27599;&#21608;&#21608;&#20960;</label>
+                        <div class="weekday-picker">
+                            <label><input type="checkbox" value="1"> &#21608;&#19968;</label>
+                            <label><input type="checkbox" value="2"> &#21608;&#20108;</label>
+                            <label><input type="checkbox" value="3"> &#21608;&#19977;</label>
+                            <label><input type="checkbox" value="4"> &#21608;&#22235;</label>
+                            <label><input type="checkbox" value="5"> &#21608;&#20116;</label>
+                            <label><input type="checkbox" value="6"> &#21608;&#20845;</label>
+                            <label><input type="checkbox" value="0"> &#21608;&#26085;</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">第一个小目标</label>
+                        <input type="text" class="form-input" id="goalPlanFirstSubgoal" placeholder="例如：西瓜书">
+                    </div>
+                </div>
+
+                <div class="plan-type-tabs" style="display:none;">
+                    <button class="plan-type-tab active" data-type="recurring" onclick="app.switchPlanModalType('recurring')">重复目标</button>
+                    <button class="plan-type-tab" data-type="quantified" onclick="app.switchPlanModalType('quantified')">量化目标</button>
+                </div>
+
+                <div id="recurringPlanForm">
+                    <div class="form-group">
+                        <label class="form-label">任务名称</label>
+                        <input type="text" class="form-input" id="recurringPlanTitle" placeholder="例如：晨跑">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">每周执行日</label>
+                        <div class="weekday-picker" id="recurringWeekdays">
+                            <label><input type="checkbox" value="1"> 周一</label>
+                            <label><input type="checkbox" value="2"> 周二</label>
+                            <label><input type="checkbox" value="3"> 周三</label>
+                            <label><input type="checkbox" value="4"> 周四</label>
+                            <label><input type="checkbox" value="5"> 周五</label>
+                            <label><input type="checkbox" value="6"> 周六</label>
+                            <label><input type="checkbox" value="0"> 周日</label>
+                        </div>
+                    </div>
+                    <input type="hidden" id="editingRecurringPlanId">
+                </div>
+
+                <div id="quantGoalForm" style="display:none;">
+                    <div class="form-group">
+                        <label class="form-label">目标名称</label>
+                        <input type="text" class="form-input" id="quantGoalTitle" placeholder="例如：阅读">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">周期</label>
+                            <select class="form-input" id="quantGoalPeriod">
+                                <option value="week">周目标</option>
+                                <option value="month">月目标</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">目标次数</label>
+                            <input type="number" min="1" class="form-input" id="quantGoalTarget" value="1">
+                        </div>
+                    </div>
+                    <input type="hidden" id="editingQuantGoalId">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="app.closePlanModal()">取消</button>
+                <button class="btn btn-primary" onclick="app.saveCurrentPlanModal()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="planSectionModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">新增板块</h3>
+                <button class="modal-close" onclick="app.closePlanSectionModal()">x</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">板块名称</label>
+                    <input type="text" class="form-input" id="planSectionName" placeholder="例如：阅读、工作、健康">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="app.closePlanSectionModal()">取消</button>
+                <button class="btn btn-primary" onclick="app.savePlanSection()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Day Tasks Modal -->
+    <div class="modal-overlay" id="taskPlanModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="taskPlanModalTitle">&#26032;&#22686;&#20219;&#21153;</h3>
+                <button class="modal-close" onclick="app.closeTaskPlanModal()">x</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="taskPlanGoalId">
+                <input type="hidden" id="taskPlanSubgoalId">
+                <div class="form-group">
+                    <label class="form-label">&#20219;&#21153;&#21517;&#31216;</label>
+                    <input type="text" class="form-input" id="taskPlanTitle" placeholder="Machine learning reading">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">&#23436;&#25104;&#35268;&#21017;</label>
+                    <select class="form-input" id="taskPlanScheduleMode" onchange="app.switchTaskPlanScheduleMode(this.value)">
+                        <option value="count">&#27599;&#21608;&#25351;&#23450;&#23436;&#25104;&#27425;&#25968;</option>
+                        <option value="weekdays">&#25351;&#23450;&#27599;&#21608;&#21608;&#20960;&#23436;&#25104;</option>
+                    </select>
+                </div>
+                <div class="form-group" id="taskPlanWeeklyTargetGroup">
+                    <label class="form-label">&#27599;&#21608;&#27425;&#25968;</label>
+                    <input type="number" class="form-input" id="taskPlanWeeklyTarget" min="1" value="1">
+                </div>
+                <div class="form-group" id="taskPlanWeekdaysGroup" style="display:none;">
+                    <label class="form-label">&#27599;&#21608;&#21608;&#20960;</label>
+                    <div class="weekday-picker">
+                        <label><input type="checkbox" value="1"> &#21608;&#19968;</label>
+                        <label><input type="checkbox" value="2"> &#21608;&#20108;</label>
+                        <label><input type="checkbox" value="3"> &#21608;&#19977;</label>
+                        <label><input type="checkbox" value="4"> &#21608;&#22235;</label>
+                        <label><input type="checkbox" value="5"> &#21608;&#20116;</label>
+                        <label><input type="checkbox" value="6"> &#21608;&#20845;</label>
+                        <label><input type="checkbox" value="0"> &#21608;&#26085;</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="app.closeTaskPlanModal()">&#21462;&#28040;</button>
+                <button class="btn btn-primary" onclick="app.saveTaskPlan()">&#20445;&#23384;</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="taskStepModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">&#26032;&#22686;&#27493;&#39588;</h3>
+                <button class="modal-close" onclick="app.closeTaskStepModal()">x</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="taskStepGoalId">
+                <input type="hidden" id="taskStepSubgoalId">
+                <div class="form-group">
+                    <label class="form-label">&#27493;&#39588;&#20869;&#23481;</label>
+                    <input type="text" class="form-input" id="taskStepTitle" placeholder="Read chapter 1">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="app.closeTaskStepModal()">&#21462;&#28040;</button>
+                <button class="btn btn-primary" onclick="app.saveTaskStep()">&#30830;&#23450;</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="confirmActionModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="confirmActionTitle">&#30830;&#35748;&#25805;&#20316;</h3>
+                <button class="modal-close" onclick="app.closeConfirmActionModal()">x</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmActionMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="app.closeConfirmActionModal()">&#21462;&#28040;</button>
+                <button class="btn btn-danger" onclick="app.runConfirmAction()">&#21024;&#38500;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Day Tasks Modal -->
+    <div class="modal-overlay" id="dayTasksModal">
+        <div class="modal day-tasks-modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="dayTasksModalTitle">当天任务</h3>
+                <button class="modal-close" onclick="app.closeDayTasksModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="dayTasksModalList" class="day-task-modal-list"></div>
+                <div class="day-diary-section">
+                    <div class="day-diary-header">
+                        <h4>写日记</h4>
+                        <span id="dayDiarySavedAt" class="day-diary-saved"></span>
+                    </div>
+                    <textarea id="dayDiaryInput" class="day-diary-input" placeholder="记录今天发生的事、想法或复盘..."></textarea>
+                    <div class="panel-actions">
+                        <button class="btn btn-primary" onclick="app.saveDayDiary()">保存日记</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="app.closeDayTasksModal()">关闭</button>
+                <button class="btn btn-primary" onclick="app.openTaskModal(null, app.activeDayModalDate)">新增任务</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="taskModalTitle">新建任务</h3>
+                <button class="modal-close" onclick="app.closeTaskModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="taskId">
+                
+                <div class="form-group">
+                    <label class="form-label">标题</label>
+                    <input type="text" class="form-input" id="taskTitle" placeholder="输入任务标题...">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">开始日期</label>
+                        <input type="date" class="form-input" id="taskStartDate">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">结束日期</label>
+                        <input type="date" class="form-input" id="taskEndDate">
+                    </div>
+                </div>
+
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label class="form-label">优先级</label>
+                        <div class="custom-select" id="taskPriority">
+                            <div class="custom-select-trigger" onclick="app.togglePrioritySelector()">
+                                <div class="custom-select-content">
+                                    <span class="custom-select-color" id="selectedPriorityColor"></span>
+                                    <span id="selectedPriorityText">中</span>
+                                </div>
+                            </div>
+                            <div class="custom-select-options" id="priorityOptions"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">分类</label>
+                        <div class="custom-select" id="taskCategory">
+                            <div class="custom-select-trigger" onclick="app.toggleCategorySelector()">
+                                <div class="custom-select-content">
+                                    <span class="custom-select-color" id="selectedCategoryColor"></span>
+                                    <span id="selectedCategoryText">请选择分类</span>
+                                </div>
+                            </div>
+                            <div class="custom-select-options" id="categoryOptions"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">状态</label>
+                        <div class="custom-select" id="taskStatus">
+                            <div class="custom-select-trigger" onclick="app.toggleStatusSelector()">
+                                <div class="custom-select-content">
+                                    <span class="custom-select-color" id="selectedStatusColor"></span>
+                                    <span id="selectedStatusText">待办</span>
+                                </div>
+                            </div>
+                            <div class="custom-select-options" id="statusOptions"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">标签（回车添加）</label>
+                    <div class="tags-input-container" id="tagsContainer">
+                        <input type="text" id="tagsInput" placeholder="输入标签..." onkeydown="app.handleTagsInput(event)">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">子任务</label>
+                    <div id="subtasksContainer">
+                        <!-- 子任务将在这里渲染 -->
+                    </div>
+                    <div class="add-subtask-row">
+                        <div class="add-subtask-circle"></div>
+                        <input type="text" class="add-subtask-input" id="newSubtaskInput" placeholder="添加子任务..." onkeydown="app.handleSubtaskInput(event)">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="deleteTaskBtn" style="display:none" onclick="app.deleteTask()">删除</button>
+                <div style="margin-left: auto; display: flex; gap: 12px;">
+                    <button class="btn btn-success" onclick="app.saveTask()">保存</button>
+                    <button class="btn" onclick="app.closeTaskModal()">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Manager Modal -->
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">分类管理</h3>
+                <button class="modal-close" onclick="app.closeCategoryModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="categoryList"></div>
+                <button class="btn btn-secondary" style="width:100%;margin-top:12px" onclick="app.addNewCategory()">➕ 添加分类</button>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="app.closeCategoryModal()">关闭</button>
+                <button class="btn btn-primary" onclick="app.saveCategories()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Selector Overlay -->
+    <div class="theme-selector-overlay" id="themeSelectorOverlay">
+        <div class="theme-selector-card">
+            <div class="theme-selector-header">
+                <h3>🎨 选择主题</h3>
+                <button class="modal-close" onclick="app.closeThemeSelector()">×</button>
+            </div>
+            <div class="theme-selector-body">
+                <div class="theme-grid" id="themeGrid"></div>
+            </div>
+        </div>
+    </div>
+    <script src="src/js/app.js"></script>
+
+</body>
+</html>

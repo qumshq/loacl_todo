@@ -1,0 +1,406 @@
+{
+  "tasks": [
+    {
+      "title": "找张老师讨论",
+      "startDate": "2026-07-06",
+      "endDate": "2026-07-06",
+      "priority": "medium",
+      "category": "work",
+      "tags": [],
+      "subtasks": [],
+      "status": "todo",
+      "updatedAt": "2026-07-03T07:12:18.802Z",
+      "id": "1782999613355",
+      "createdAt": "2026-07-02T13:40:13.355Z"
+    },
+    {
+      "title": "周末旅行计划",
+      "startDate": "2026-07-03",
+      "endDate": "2026-07-03",
+      "priority": "medium",
+      "category": "work",
+      "tags": [],
+      "subtasks": [],
+      "status": "done",
+      "updatedAt": "2026-07-03T10:46:00.362Z",
+      "id": "1783053227141",
+      "createdAt": "2026-07-03T04:33:47.141Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "work",
+      "name": "工作",
+      "colorIndex": 0
+    },
+    {
+      "id": "personal",
+      "name": "个人",
+      "colorIndex": 1
+    },
+    {
+      "id": "study",
+      "name": "学习",
+      "colorIndex": 2
+    },
+    {
+      "id": "health",
+      "name": "健康",
+      "colorIndex": 3
+    }
+  ],
+  "currentTheme": "macaron",
+  "sidebarWidth": 320,
+  "currentView": "calendar",
+  "calendarView": "month",
+  "currentDate": "2026-07-02T16:00:00.000Z",
+  "shoppingItems": [],
+  "shoppingCategories": [
+    {
+      "id": "fresh",
+      "name": "生鲜",
+      "subcategories": [
+        "肉类",
+        "海鲜",
+        "蔬菜",
+        "水果"
+      ]
+    },
+    {
+      "id": "snacks",
+      "name": "零食",
+      "subcategories": [
+        "糖果",
+        "饼干",
+        "坚果",
+        "膨化食品"
+      ]
+    },
+    {
+      "id": "beverages",
+      "name": "饮料",
+      "subcategories": [
+        "果汁",
+        "茶饮料",
+        "咖啡",
+        "乳制品"
+      ]
+    },
+    {
+      "id": "daily",
+      "name": "日用品",
+      "subcategories": [
+        "洗漱用品",
+        "清洁用品",
+        "纸巾"
+      ]
+    },
+    {
+      "id": "beauty",
+      "name": "美妆个护",
+      "subcategories": [
+        "护肤",
+        "彩妆",
+        "香水",
+        "洗护"
+      ]
+    },
+    {
+      "id": "clothes",
+      "name": "服装鞋包",
+      "subcategories": [
+        "上衣",
+        "裤子",
+        "鞋子",
+        "包包"
+      ]
+    },
+    {
+      "id": "digital",
+      "name": "数码家电",
+      "subcategories": [
+        "手机配件",
+        "电脑配件",
+        "家电"
+      ]
+    },
+    {
+      "id": "home",
+      "name": "家居用品",
+      "subcategories": [
+        "家具",
+        "厨具",
+        "装饰"
+      ]
+    },
+    {
+      "id": "baby",
+      "name": "母婴用品",
+      "subcategories": [
+        "奶粉",
+        "尿不湿",
+        "玩具"
+      ]
+    },
+    {
+      "id": "sports",
+      "name": "运动户外",
+      "subcategories": [
+        "运动装备",
+        "户外用品"
+      ]
+    },
+    {
+      "id": "other",
+      "name": "其他",
+      "subcategories": []
+    }
+  ],
+  "shoppingBudget": 0,
+  "recurringPlans": [],
+  "quantGoals": [
+    {
+      "id": "goal_1783062763596",
+      "type": "quantified",
+      "title": "练球",
+      "period": "week",
+      "targetCount": 3,
+      "completionRecords": [
+        {
+          "id": "record_1783075516105",
+          "date": "2026-07-03",
+          "createdAt": "2026-07-03T10:45:16.105Z"
+        }
+      ],
+      "createdAt": "2026-07-03T07:12:43.596Z",
+      "updatedAt": "2026-07-03T10:45:16.105Z"
+    },
+    {
+      "id": "goal_1783075540779",
+      "type": "quantified",
+      "title": "健身",
+      "period": "week",
+      "targetCount": 4,
+      "completionRecords": [],
+      "createdAt": "2026-07-03T10:45:40.779Z",
+      "updatedAt": "2026-07-03T10:45:40.779Z"
+    },
+    {
+      "id": "goal_1783075548750",
+      "type": "quantified",
+      "title": "游泳",
+      "period": "week",
+      "targetCount": 2,
+      "completionRecords": [],
+      "createdAt": "2026-07-03T10:45:48.750Z",
+      "updatedAt": "2026-07-03T10:45:48.750Z"
+    },
+    {
+      "id": "goal_1783080845711",
+      "type": "quantified",
+      "title": "guitar",
+      "period": "week",
+      "targetCount": 5,
+      "completionRecords": [],
+      "createdAt": "2026-07-03T12:14:05.711Z",
+      "updatedAt": "2026-07-03T12:14:05.711Z"
+    }
+  ],
+  "goalPlans": [
+    {
+      "id": "goalplan_1783086707423",
+      "section": "study",
+      "title": "机器学习",
+      "scheduleMode": "count",
+      "weeklyTarget": 5,
+      "weekdays": [],
+      "completionRecords": [],
+      "subgoals": [
+        {
+          "id": "subgoal_1783146012438",
+          "title": "聚类",
+          "progress": 0,
+          "completed": false,
+          "steps": [],
+          "completionRecords": [],
+          "createdAt": "2026-07-04T06:20:12.438Z",
+          "updatedAt": "2026-07-04T06:20:12.438Z",
+          "weekdays": [],
+          "scheduleMode": "count",
+          "weeklyTarget": 1
+        }
+      ],
+      "createdAt": "2026-07-03T13:51:47.424Z",
+      "updatedAt": "2026-07-04T06:20:12.438Z"
+    },
+    {
+      "id": "goalplan_1783141969745",
+      "section": "sport",
+      "title": "练球",
+      "scheduleMode": "count",
+      "weeklyTarget": 3,
+      "weekdays": [],
+      "completionRecords": [],
+      "subgoals": [
+        {
+          "id": "subgoal_1783146774062",
+          "title": "花式",
+          "progress": 0,
+          "completed": false,
+          "steps": [],
+          "completionRecords": [],
+          "createdAt": "2026-07-04T06:32:54.062Z",
+          "updatedAt": "2026-07-04T06:32:54.062Z",
+          "weekdays": [],
+          "scheduleMode": "count",
+          "weeklyTarget": 1
+        },
+        {
+          "id": "subgoal_1783146779942",
+          "title": "体能",
+          "progress": 0,
+          "completed": false,
+          "steps": [],
+          "completionRecords": [],
+          "createdAt": "2026-07-04T06:32:59.942Z",
+          "updatedAt": "2026-07-04T06:32:59.942Z",
+          "weekdays": [],
+          "scheduleMode": "count",
+          "weeklyTarget": 1
+        }
+      ],
+      "createdAt": "2026-07-04T05:12:49.745Z",
+      "updatedAt": "2026-07-04T06:32:59.942Z"
+    },
+    {
+      "id": "goalplan_1783141979676",
+      "section": "sport",
+      "title": "健身",
+      "scheduleMode": "count",
+      "weeklyTarget": 4,
+      "weekdays": [],
+      "completionRecords": [],
+      "subgoals": [
+        {
+          "id": "subgoal_1783146376816",
+          "title": "体脂",
+          "progress": 0,
+          "completed": false,
+          "steps": [],
+          "completionRecords": [],
+          "createdAt": "2026-07-04T06:26:16.816Z",
+          "updatedAt": "2026-07-04T06:26:16.816Z",
+          "weekdays": [],
+          "scheduleMode": "count",
+          "weeklyTarget": 1
+        }
+      ],
+      "createdAt": "2026-07-04T05:12:59.676Z",
+      "updatedAt": "2026-07-04T06:26:16.816Z"
+    },
+    {
+      "id": "goalplan_1783141993408",
+      "section": "sport",
+      "title": "游泳",
+      "scheduleMode": "count",
+      "weeklyTarget": 2,
+      "weekdays": [],
+      "completionRecords": [],
+      "subgoals": [
+        {
+          "id": "subgoal_1783146354046",
+          "title": "自由泳",
+          "progress": 0,
+          "completed": false,
+          "steps": [],
+          "completionRecords": [],
+          "createdAt": "2026-07-04T06:25:54.046Z",
+          "updatedAt": "2026-07-04T06:25:54.046Z",
+          "weekdays": [],
+          "scheduleMode": "count",
+          "weeklyTarget": 1
+        },
+        {
+          "id": "subgoal_1783146358299",
+          "title": "蛙泳",
+          "progress": 0,
+          "completed": false,
+          "steps": [],
+          "completionRecords": [],
+          "createdAt": "2026-07-04T06:25:58.299Z",
+          "updatedAt": "2026-07-04T06:25:58.299Z",
+          "weekdays": [],
+          "scheduleMode": "count",
+          "weeklyTarget": 1
+        },
+        {
+          "id": "subgoal_1783146362656",
+          "title": "蝶泳",
+          "progress": 0,
+          "completed": false,
+          "steps": [],
+          "completionRecords": [],
+          "createdAt": "2026-07-04T06:26:02.656Z",
+          "updatedAt": "2026-07-04T06:26:02.656Z",
+          "weekdays": [],
+          "scheduleMode": "count",
+          "weeklyTarget": 1
+        }
+      ],
+      "createdAt": "2026-07-04T05:13:13.408Z",
+      "updatedAt": "2026-07-04T06:26:02.656Z"
+    },
+    {
+      "id": "goalplan_1783144667427",
+      "section": "音乐",
+      "title": "guitar",
+      "scheduleMode": "count",
+      "weeklyTarget": 5,
+      "weekdays": [],
+      "completionRecords": [],
+      "subgoals": [],
+      "createdAt": "2026-07-04T05:57:47.427Z",
+      "updatedAt": "2026-07-04T05:57:47.427Z"
+    }
+  ],
+  "planSections": [
+    {
+      "id": "study",
+      "name": "学习",
+      "createdAt": "2026-07-04T05:49:06.701Z"
+    },
+    {
+      "id": "sport",
+      "name": "运动",
+      "createdAt": "2026-07-04T05:49:06.701Z"
+    },
+    {
+      "id": "音乐",
+      "name": "音乐",
+      "createdAt": "2026-07-04T05:49:24.722Z"
+    }
+  ],
+  "expandedPlanSections": {
+    "study": false,
+    "sport": false,
+    "音乐": false
+  },
+  "expandedGoalPlans": {
+    "goalplan_1783141993408": false,
+    "goalplan_1783141979676": false,
+    "goalplan_1783141969745": false,
+    "goalplan_1783086707423": false
+  },
+  "timerRecords": [],
+  "diaryEntries": [
+    {
+      "id": "diary_1783144787337",
+      "date": "2026-07-03",
+      "content": "测试日记，昨日所记丢失",
+      "createdAt": "2026-07-04T05:59:47.337Z",
+      "updatedAt": "2026-07-04T05:59:47.337Z"
+    }
+  ],
+  "activeTimer": null,
+  "statsRange": "week"
+}
